@@ -195,6 +195,8 @@ export const taskService = {
     const nextProgress = clampProgress(draft.progress ?? task.progress)
     const nextMode: ProgressMode = draft.progressMode ?? task.progressMode ?? 'manual'
     const nextAssignees = draft.assigneeIds ?? task.assigneeIds
+    const nextCategory = 'category' in draft ? draft.category : task.category
+    const nextRecurrence = 'recurrence' in draft ? draft.recurrence : task.recurrence
     if (task.workspace === 'team' && draft.assigneeIds && task.teamId) {
       assertCan(task, 'assign')
       assertMemberIds(task.teamId, nextAssignees)
@@ -206,6 +208,8 @@ export const taskService = {
     if (draft.startAt !== task.startAt) changedDetails.push('start date')
     if (draft.endAt !== task.endAt) changedDetails.push('deadline')
     if ((draft.priority ?? task.priority) !== task.priority) changedDetails.push('priority')
+    if (nextCategory !== task.category) changedDetails.push('category')
+    if (nextRecurrence !== task.recurrence) changedDetails.push('recurrence')
 
     const updates: TaskUpdate[] = []
     if (changedDetails.length > 0) updates.push(makeUpdate('updated', `Updated ${changedDetails.join(', ')}`))
@@ -238,7 +242,10 @@ export const taskService = {
       description: (draft.description ?? '').trim(),
       startAt: draft.startAt,
       endAt: draft.endAt,
+      originalDueAt: task.originalDueAt ?? task.endAt ?? draft.endAt,
       priority: draft.priority ?? task.priority,
+      category: nextCategory,
+      recurrence: nextRecurrence,
       progress: nextProgress,
       progressMode: nextMode,
       assigneeIds: nextAssignees,
@@ -444,6 +451,8 @@ export const taskService = {
       startAt: options.dates ? task.startAt : undefined,
       endAt: options.dates ? task.endAt : undefined,
       priority: options.priority ? task.priority : 'medium',
+      category: task.category,
+      recurrence: task.recurrence,
       progress: 0,
       workspace,
       teamId: task.teamId,

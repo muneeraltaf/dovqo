@@ -14,6 +14,13 @@ A modern task management application. The Personal Task Management module is com
 - Dashboard with totals, pending, overdue, completed, due today, upcoming deadlines, and completion statistics
 - Form validation, duplicate-submission prevention, destructive-action confirmations, loading/empty/error states
 - Local storage persistence with migration from the original todo format
+- Optional Intelligent Mode for local ML-based completion-date suggestions and deadline-shift risk
+
+## Intelligent Mode
+
+Enable Intelligent Mode in Settings or in the task form. Select a task category and recurrence to get estimates from the original trained Logistic Regression and Histogram Gradient Boosting models. Forecasts use creation-date lead time and support deadlines 3–21 calendar days after creation. Task deadlines remain under the user's control, and the preference is saved per local account. Model inference runs entirely in the browser.
+
+See [ML training and evaluation](docs/intelligent-layer-model-training.md) and [model export instructions](ml/README.md).
 
 ## Architecture
 

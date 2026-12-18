@@ -1,9 +1,12 @@
 import { createId } from '../../lib/id'
+import { TASK_CATEGORIES, TASK_RECURRENCES } from '../../types/task'
 import type {
   Priority,
   Subtask,
   Task,
+  TaskCategory,
   TaskComment,
+  TaskRecurrence,
   TaskStatus,
   TaskUpdate,
   TaskUpdateType,
@@ -124,7 +127,10 @@ function normalizeTask(value: unknown): Task | null {
     description: optionalString(value.description) ?? '',
     startAt: optionalDate(value.startAt),
     endAt: optionalDate(value.endAt),
+    originalDueAt: optionalDate(value.originalDueAt) ?? optionalDate(value.endAt),
     priority,
+    category: TASK_CATEGORIES.includes(value.category as TaskCategory) ? value.category as TaskCategory : undefined,
+    recurrence: TASK_RECURRENCES.includes(value.recurrence as TaskRecurrence) ? value.recurrence as TaskRecurrence : undefined,
     progress: Math.min(100, Math.max(0, Number(value.progress) || 0)),
     progressMode: value.progressMode === 'calculated' ? 'calculated' : 'manual',
     status,

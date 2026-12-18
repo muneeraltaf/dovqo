@@ -2,6 +2,21 @@ export type Workspace = 'personal' | 'team'
 
 export type Priority = 'urgent' | 'high' | 'medium' | 'low'
 
+export const TASK_CATEGORIES = [
+  'Data Engineering & AI',
+  'DevOps & Infrastructure',
+  'Finance & Compliance',
+  'Marketing & Content',
+  'Operations',
+  'Product Design',
+  'Quality Assurance',
+  'Software Engineering',
+] as const
+export type TaskCategory = typeof TASK_CATEGORIES[number]
+
+export const TASK_RECURRENCES = ['non-recurring', 'daily', 'weekly', 'bi-weekly', 'monthly'] as const
+export type TaskRecurrence = typeof TASK_RECURRENCES[number]
+
 export type TaskStatus = 'todo' | 'in_progress' | 'blocked' | 'completed' | 'archived'
 
 export type TaskView = 'all' | 'pending' | 'overdue' | 'completed' | 'archived'
@@ -63,7 +78,10 @@ export interface Task {
   description: string
   startAt?: string
   endAt?: string
+  originalDueAt?: string
   priority: Priority
+  category?: TaskCategory
+  recurrence?: TaskRecurrence
   progress: number
   progressMode: ProgressMode
   status: TaskStatus
@@ -89,6 +107,8 @@ export interface TaskDraft {
   startAt?: string
   endAt?: string
   priority?: Priority
+  category?: TaskCategory
+  recurrence?: TaskRecurrence
   progress?: number
   status?: TaskStatus
   workspace?: Workspace

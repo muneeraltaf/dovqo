@@ -1,5 +1,6 @@
 import { isValidDateTimeValue } from './dates'
 import { TASK_STATUSES } from './taskLabels'
+import { TASK_CATEGORIES, TASK_RECURRENCES } from '../types/task'
 import type { TaskDraft } from '../types/task'
 
 export interface TaskFormErrors {
@@ -8,6 +9,8 @@ export interface TaskFormErrors {
   endAt?: string
   progress?: string
   status?: string
+  category?: string
+  recurrence?: string
 }
 
 export function validateTaskDraft(draft: TaskDraft): TaskFormErrors {
@@ -44,6 +47,14 @@ export function validateTaskDraft(draft: TaskDraft): TaskFormErrors {
 
   if (draft.status && !TASK_STATUSES.includes(draft.status)) {
     errors.status = 'Choose a valid status.'
+  }
+
+  if (draft.category !== undefined && !TASK_CATEGORIES.includes(draft.category)) {
+    errors.category = 'Choose a valid category.'
+  }
+
+  if (draft.recurrence !== undefined && !TASK_RECURRENCES.includes(draft.recurrence)) {
+    errors.recurrence = 'Choose a valid recurrence.'
   }
 
   return errors

@@ -699,6 +699,183 @@
   line-height: 1.45;
 }
 
+.intelligence-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.intelligence-options-header,
+.intelligence-options-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.intelligence-options-header {
+  justify-content: space-between;
+}
+
+.intelligence-options-copy > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.intelligence-options-copy strong {
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.intelligence-options-copy p,
+.intelligence-hint {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.intelligence-switch {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 0 5px 5px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.intelligence-switch-track {
+  display: flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #d2d7df;
+}
+
+.intelligence-switch-track > span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--on-primary);
+}
+
+.intelligence-switch[aria-checked='true'] {
+  color: var(--primary-hover);
+}
+
+.intelligence-switch[aria-checked='true'] .intelligence-switch-track {
+  justify-content: flex-end;
+  background: var(--primary);
+}
+
+.settings-card .intelligence-switch {
+  margin-top: 10px;
+  padding-left: 0;
+}
+
+.intelligence-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  background: var(--hover);
+}
+
+.intelligence-suggestion-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--primary-hover);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.intelligence-suggestion-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.intelligence-completion,
+.intelligence-risk {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.intelligence-completion > span,
+.intelligence-risk > span {
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 600;
+}
+
+.intelligence-completion strong,
+.intelligence-risk strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.intelligence-completion strong svg {
+  flex-shrink: 0;
+  color: var(--primary-hover);
+}
+
+.intelligence-risk {
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.intelligence-risk strong {
+  font-size: 1.1rem;
+}
+
+.intelligence-completion small,
+.intelligence-risk small,
+.intelligence-suggestion > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.intelligence-risk .intelligence-risk-alert {
+  color: var(--primary-hover);
+  font-weight: 700;
+}
+
+@media (max-width: 420px) {
+  .intelligence-suggestion-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .intelligence-risk {
+    padding: 9px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
 /* Badges, progress, states */
 
 .ui-badge {

@@ -14,6 +14,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { formatTaskDate, formatTimestamp } from '../../lib/dates'
+import { useIntelligentMode } from '../../app/providers/IntelligentModeProvider'
 import { isOverdue } from '../../lib/taskFilters'
 import { getSubtaskStats } from '../../lib/subtasks'
 import type { ProgressMode, Subtask, Task, TaskActions } from '../../types/task'
@@ -27,6 +28,7 @@ import { Textarea } from '../ui/Textarea'
 import { Avatar } from '../ui/Avatar'
 import { PriorityBadge } from './PriorityBadge'
 import { StatusBadge } from './StatusBadge'
+import { IntelligentSuggestion } from './IntelligentSuggestion'
 
 export interface TaskPermissions {
   edit: boolean
@@ -52,6 +54,7 @@ export function TaskDetailPanel({
   permissions?: TaskPermissions
 }) {
   const perms = permissions ?? fullPermissions
+  const { enabled: intelligentMode } = useIntelligentMode()
   const [progressValue, setProgressValue] = useState(0)
   const [progressNote, setProgressNote] = useState('')
   const [comment, setComment] = useState('')
@@ -174,6 +177,18 @@ export function TaskDetailPanel({
           </div>
 
           <p className="detail-description">{task.description || 'No description added yet.'}</p>
+
+          {intelligentMode && task.status !== 'completed' && task.status !== 'archived' && (
+            <IntelligentSuggestion
+              createdAt={task.createdAt}
+              dueAt={task.originalDueAt ?? task.endAt}
+              priority={task.priority}
+              category={task.category}
+              recurrence={task.recurrence}
+              originalPlan={Boolean(task.originalDueAt && task.originalDueAt !== task.endAt)}
+              categoryHint={perms.edit ? 'Choose a category in Edit task to get a completion estimate.' : 'A task category is needed for a completion estimate.'}
+            />
+          )}
 
           <div className="detail-progress">
             <div className="detail-row-title">

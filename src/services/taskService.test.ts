@@ -182,6 +182,33 @@ describe('personal task service', () => {
     expect((await latest(created.id)).title).toBe('Survive a refresh')
   })
 
+  it('persists prediction inputs and preserves the original deadline through edits', async () => {
+    const created = await taskService.create({
+      title: 'Plan delivery',
+      endAt: '2030-01-15T09:00:00.000Z',
+      category: 'Software Engineering',
+      recurrence: 'weekly',
+    })
+    const edited = await taskService.edit(created, {
+      title: created.title,
+      endAt: '2030-01-19T09:00:00.000Z',
+    })
+    expect(edited.originalDueAt).toBe(created.endAt)
+    expect(edited.category).toBe('Software Engineering')
+    expect(edited.recurrence).toBe('weekly')
+    const stored = (await new LocalStorageAdapter().list()).find((task) => task.id === created.id)
+    expect(stored).toMatchObject({
+      originalDueAt: created.endAt,
+      endAt: edited.endAt,
+      category: 'Software Engineering',
+      recurrence: 'weekly',
+    })
+    const copy = await taskService.duplicate(edited)
+    expect(copy.originalDueAt).toBe(edited.endAt)
+    expect(copy.category).toBe(edited.category)
+    expect(copy.recurrence).toBe(edited.recurrence)
+  })
+
   it('requires authentication for task access', async () => {
     await taskService.create({ title: 'Private task' })
     authService.logout()

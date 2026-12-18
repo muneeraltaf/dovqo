@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router-dom'
-import { LogOut, ShieldCheck, UserRound, Users } from 'lucide-react'
+import { LogOut, ShieldCheck, Sparkles, UserRound, Users } from 'lucide-react'
 import { PageHeader } from '../components/layout/PageHeader'
 import { Button } from '../components/ui/Button'
 import { useAuth } from '../app/providers/AuthProvider'
 import { useWorkspace } from '../app/providers/WorkspaceProvider'
+import { IntelligentModeSwitch } from '../components/tasks/IntelligentModeSwitch'
 
 export function SettingsPage() {
   const { workspace, setWorkspace } = useWorkspace()
@@ -43,6 +44,15 @@ export function SettingsPage() {
               Team
             </button>
           </div>
+        </section>
+
+        <section className="content-card settings-card">
+          <div className="settings-icon"><Sparkles size={19} /></div>
+          <div>
+            <h2>Intelligent mode</h2>
+            <p>See suggested completion dates and estimated deadline shift risk while planning tasks.</p>
+          </div>
+          <IntelligentModeSwitch />
         </section>
 
         <section className="content-card settings-card">

@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Sparkles } from 'lucide-react'
+import { useIntelligentMode } from '../../app/providers/IntelligentModeProvider'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
@@ -6,8 +8,10 @@ import { Textarea } from '../ui/Textarea'
 import { fromDateTimeInput, toDateTimeInput } from '../../lib/dates'
 import { TASK_STATUSES, TASK_STATUS_LABELS } from '../../lib/taskLabels'
 import { hasValidationErrors, validateTaskDraft, type TaskFormErrors } from '../../lib/taskValidation'
-import type { Priority, ProgressMode, Task, TaskDraft, TaskStatus } from '../../types/task'
+import { TASK_CATEGORIES, TASK_RECURRENCES, type Priority, type ProgressMode, type Task, type TaskCategory, type TaskDraft, type TaskRecurrence, type TaskStatus } from '../../types/task'
 import type { TeamMember } from '../../types/team'
+import { IntelligentModeSwitch } from './IntelligentModeSwitch'
+import { IntelligentSuggestion } from './IntelligentSuggestion'
 
 interface TaskFormProps {
   initial?: Task | null
@@ -28,10 +32,13 @@ export function TaskForm({
   isTeam = false,
   initialStatus = 'todo',
 }: TaskFormProps) {
+  const { enabled: intelligentMode } = useIntelligentMode()
   const [title, setTitle] = useState(initial?.title ?? '')
   const [status, setStatus] = useState<TaskStatus>(initial?.status ?? initialStatus)
   const [description, setDescription] = useState(initial?.description ?? '')
   const [priority, setPriority] = useState<Priority>(initial?.priority ?? 'medium')
+  const [category, setCategory] = useState<TaskCategory | ''>(initial?.category ?? '')
+  const [recurrence, setRecurrence] = useState<TaskRecurrence>(initial?.recurrence ?? 'non-recurring')
   const [startAt, setStartAt] = useState(toDateTimeInput(initial?.startAt))
   const [endAt, setEndAt] = useState(toDateTimeInput(initial?.endAt))
   const [progress, setProgress] = useState(initial?.progress ?? 0)
@@ -45,6 +52,8 @@ export function TaskForm({
     setDescription(initial?.description ?? '')
     setStatus(initial?.status ?? initialStatus)
     setPriority(initial?.priority ?? 'medium')
+    setCategory(initial?.category ?? '')
+    setRecurrence(initial?.recurrence ?? 'non-recurring')
     setStartAt(toDateTimeInput(initial?.startAt))
     setEndAt(toDateTimeInput(initial?.endAt))
     setProgress(initial?.progress ?? 0)
@@ -57,10 +66,13 @@ export function TaskForm({
     event.preventDefault()
     if (submitting) return
 
+    const saveRecurrence = intelligentMode || initial?.recurrence !== undefined || category !== '' || recurrence !== 'non-recurring'
     const rawDraft: TaskDraft = {
       title,
       description,
       priority,
+      category: category || undefined,
+      recurrence: saveRecurrence ? recurrence : undefined,
       startAt: startAt || undefined,
       endAt: endAt || undefined,
       progress,
@@ -91,6 +103,11 @@ export function TaskForm({
       current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId],
     )
   }
+
+  const originalDeadline = initial?.originalDueAt ?? initial?.endAt
+  const forecastDeadline = originalDeadline ?? fromDateTimeInput(endAt)
+  const isOriginalPlan = Boolean(originalDeadline && toDateTimeInput(originalDeadline) !== endAt)
+  const predictionRelevant = status !== 'completed' && status !== 'archived' && progress < 100
 
   return (
     <form className="task-form" onSubmit={handleSubmit} noValidate>
@@ -226,6 +243,69 @@ export function TaskForm({
           {errors.endAt && <p className="field-error">{errors.endAt}</p>}
         </div>
       </div>
+
+      <section className="intelligence-options" aria-label="Intelligent task estimates">
+        <div className="intelligence-options-header">
+          <div className="intelligence-options-copy">
+            <Sparkles size={17} aria-hidden="true" />
+            <div>
+              <strong>Intelligent mode</strong>
+              <p>Get completion estimates and deadline shift risk.</p>
+            </div>
+          </div>
+          <IntelligentModeSwitch />
+        </div>
+        {intelligentMode && (
+          <>
+            <div className="form-grid">
+              <div className="form-field">
+                <label htmlFor="task-category">Category</label>
+                <Select
+                  id="task-category"
+                  value={category}
+                  onChange={(event) => {
+                    setCategory(event.target.value as TaskCategory | '')
+                    setErrors((current) => ({ ...current, category: undefined }))
+                  }}
+                  aria-invalid={Boolean(errors.category)}
+                >
+                  <option value="">Select a category</option>
+                  {TASK_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
+                </Select>
+                {errors.category && <p className="field-error">{errors.category}</p>}
+              </div>
+              <div className="form-field">
+                <label htmlFor="task-recurrence">Recurrence</label>
+                <Select
+                  id="task-recurrence"
+                  value={recurrence}
+                  onChange={(event) => {
+                    setRecurrence(event.target.value as TaskRecurrence)
+                    setErrors((current) => ({ ...current, recurrence: undefined }))
+                  }}
+                  aria-invalid={Boolean(errors.recurrence)}
+                >
+                  {TASK_RECURRENCES.map((item) => (
+                    <option key={item} value={item}>{item === 'non-recurring' ? 'Non-recurring' : item[0].toUpperCase() + item.slice(1)}</option>
+                  ))}
+                </Select>
+                {errors.recurrence && <p className="field-error">{errors.recurrence}</p>}
+                <p className="field-hint">Used to estimate timing.</p>
+              </div>
+            </div>
+            {predictionRelevant && (
+              <IntelligentSuggestion
+                createdAt={initial?.createdAt ?? new Date().toISOString()}
+                dueAt={forecastDeadline}
+                priority={priority}
+                category={category || undefined}
+                recurrence={recurrence}
+                originalPlan={isOriginalPlan}
+              />
+            )}
+          </>
+        )}
+      </section>
 
       {isTeam && members.length > 0 && (
         <div className="form-field">
